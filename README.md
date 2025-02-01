@@ -45,6 +45,9 @@ A collection of design pattern implementations in Java for learning and referenc
   - `ImageProxy`: Lazy-loading image proxy
 
 - [x] **Adapter** - Makes incompatible interfaces work together
+
+- [x] **State** - Allows object to change behavior when internal state changes
+  - `Order`: Order lifecycle transitions (New -> Paid -> Shipped -> Delivered)
   - `VlcPlayerAdapter`: Adapts VLC player to MediaPlayer interface
 
 ## Project Structure
