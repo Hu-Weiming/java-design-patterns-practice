@@ -2,9 +2,48 @@ package com.huweiming.patterns.observer;
 
 import org.junit.jupiter.api.Test;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import static org.junit.jupiter.api.Assertions.*;
 
 class ObserverTest {
+
+    @Test
+    void shouldFinishNotificationWhenListenerUnsubscribesItself() {
+        EventManager manager = new EventManager();
+        LoggingListener logger = new LoggingListener();
+        EventListener oneTime = new EventListener() {
+            @Override
+            public void onEvent(String eventType, String data) {
+                manager.unsubscribe(eventType, this);
+            }
+        };
+        manager.subscribe("info", oneTime);
+        manager.subscribe("info", logger);
+
+        manager.notify("info", "first");
+        manager.notify("info", "second");
+
+        assertEquals(2, logger.getLogs().size());
+        assertEquals(1, manager.getListenerCount("info"));
+    }
+
+    @Test
+    void shouldNotifyNewSubscriptionsStartingWithTheNextEvent() {
+        EventManager manager = new EventManager();
+        List<String> calls = new ArrayList<>();
+        manager.subscribe("info", (eventType, data) -> {
+            calls.add("original");
+            manager.subscribe(eventType, (type, value) -> calls.add("late"));
+        });
+
+        manager.notify("info", "first");
+        assertEquals(List.of("original"), calls);
+
+        manager.notify("info", "second");
+        assertEquals(List.of("original", "original", "late"), calls);
+    }
 
     @Test
     void shouldNotifySubscribedListeners() {

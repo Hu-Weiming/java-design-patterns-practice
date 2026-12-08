@@ -41,6 +41,7 @@ public class EventManager {
 
     /**
      * Notify all listeners subscribed to the given event type.
+     * Subscription changes made by callbacks apply to subsequent notifications.
      *
      * @param eventType the type of event
      * @param data      the event data
@@ -48,7 +49,7 @@ public class EventManager {
     public void notify(String eventType, String data) {
         List<EventListener> eventListeners = listeners.get(eventType);
         if (eventListeners != null) {
-            for (EventListener listener : eventListeners) {
+            for (EventListener listener : new ArrayList<>(eventListeners)) {
                 listener.onEvent(eventType, data);
             }
         }
